@@ -62,6 +62,23 @@ const orders = {
     return rows[0] || null;
   },
 
+  // Record how much of this order was settled with store credit or a gift
+  // card at checkout. Written after the amount-due lookup in the orders
+  // webhook (and in the reprocess job), not at insert time, because the
+  // lookup needs the order to exist in Shopify first.
+  //
+  // This figure is the partner commission exclusion: commission is earned on
+  // cash collected for product, and credit is not cash. Left at 0 when the
+  // lookup fails, which errs toward paying the partner — the same behaviour
+  // as before this column existed.
+  async recordStoreCreditApplied(shopifyOrderId, amount) {
+    const value = Math.max(0, Math.round(Number(amount || 0) * 100) / 100);
+    await pool.query(
+      `UPDATE orders SET store_credit_applied = $1 WHERE shopify_order_id = $2`,
+      [value.toFixed(2), shopifyOrderId]
+    );
+  },
+
   async updateInvoice(shopifyOrderId, squareInvoiceId, squareInvoiceUrl = null) {
     await pool.query(
       `UPDATE orders
@@ -258,6 +275,27 @@ const commissions = {
   // already existed on retry) to preserve squareWebhook.js's caller contract.
   async createForPaidOrder({ orderRow }) {
     const client = await pool.connect();
+
+    // Store credit earns no commission. `product_subtotal` on the commission
+    // row keeps the GROSS product figure so a statement can still show what
+    // the order was worth; `credit_excluded` records the portion that was paid
+    // with store credit or a gift card, and the generated `net_subtotal`
+    // subtracts it. Everything that computes money — the retroactive tier
+    // calculation in jobs/finalize-period.js, the override recompute, the
+    // portal's netSubtotalOf() — reads net_subtotal, so excluding it here is
+    // enough.
+    //
+    // Capped at the gross: credit is applied to the order TOTAL, which
+    // includes shipping, so a customer who covers an entire order has a
+    // prepaid figure larger than the product subtotal. Shipping is outside the
+    // commission base anyway, so clamping gives the right answer — the cash
+    // that landed on product is exactly gross minus the clamped credit.
+    const grossSubtotal = Math.round(Number(orderRow.product_subtotal || 0) * 100) / 100;
+    const creditExcluded = Math.min(
+      Math.max(0, grossSubtotal),
+      Math.max(0, Math.round(Number(orderRow.store_credit_applied || 0) * 100) / 100)
+    );
+
     try {
       await client.query('BEGIN');
 
@@ -265,12 +303,12 @@ const commissions = {
       const directInsert = await client.query(
         `INSERT INTO commissions (
            partner_id, referral_id, shopify_order_id, shopify_order_number,
-           customer_email, order_date, product_subtotal, statement_period,
-           is_override, override_level
+           customer_email, order_date, product_subtotal, credit_excluded,
+           statement_period, is_override, override_level
          )
          SELECT
            r.partner_id, r.id, $1, $2, r.customer_email,
-           $3::date, $4, to_char($3::date, 'YYYY-MM'), false, NULL
+           $3::date, $4, $6::numeric, to_char($3::date, 'YYYY-MM'), false, NULL
          FROM referrals r
          WHERE r.id = $5
          ON CONFLICT (shopify_order_id, partner_id, (COALESCE(override_level, 0))) DO NOTHING
@@ -279,8 +317,9 @@ const commissions = {
           orderRow.shopify_order_id,
           orderRow.shopify_order_number,
           orderRow.created_at,
-          orderRow.product_subtotal,
+          grossSubtotal,
           orderRow.referral_id,
+          creditExcluded.toFixed(2),
         ]
       );
 
@@ -332,7 +371,10 @@ const commissions = {
 
       // 3. Walk the chain, collect overrides.
       const orderDate = new Date(orderRow.created_at);
-      const subtotal = Number(orderRow.product_subtotal || 0);
+      // Commissionable base, not the gross. A fully credit-funded order has a
+      // base of 0, so walkChain's `subtotal > 0` guard stops any override
+      // being written for it — correct, since no cash was collected.
+      const subtotal = Math.round((grossSubtotal - creditExcluded) * 100) / 100;
       const overrides = [];
 
       // Direct partner inactive → no overrides at all (chain-break-on-inactive
@@ -408,14 +450,15 @@ const commissions = {
         await client.query(
           `INSERT INTO commissions (
              partner_id, referral_id, shopify_order_id, shopify_order_number,
-             customer_email, order_date, product_subtotal, statement_period,
+             customer_email, order_date, product_subtotal, credit_excluded,
+             statement_period,
              is_override, source_commission_id,
              override_level, recruited_partner_id,
              commission_rate_applied, commission_amount
            )
            VALUES (
              $1, $2, $3, $4, $5,
-             $6::date, $7, to_char($6::date, 'YYYY-MM'),
+             $6::date, $7, $13::numeric, to_char($6::date, 'YYYY-MM'),
              true, $8,
              $9, $10,
              $11::numeric, $12::numeric
@@ -428,12 +471,13 @@ const commissions = {
             orderRow.shopify_order_number,
             directRow.customer_email,
             orderRow.created_at,
-            orderRow.product_subtotal,
+            grossSubtotal,
             directRow.id,
             o.level,
             directPartner.id,
             o.rate,
             o.amount,
+            creditExcluded.toFixed(2),
           ]
         );
       }
@@ -490,6 +534,7 @@ async function refundCommissionsForOrder({ shopifyOrderId, refundFraction = 1 })
     const { rows } = await client.query(
       `SELECT id, partner_id, is_override, override_level, commission_rate_applied,
               commission_amount, product_subtotal, refund_adjustment,
+              credit_excluded,
               statement_period, statement_locked_at, shopify_order_number
          FROM public.commissions
         WHERE shopify_order_id = $1
@@ -515,9 +560,19 @@ async function refundCommissionsForOrder({ shopifyOrderId, refundFraction = 1 })
       const subtotal = Number(row.product_subtotal || 0);
       const currentRefund = Number(row.refund_adjustment || 0);
 
+      // Reverse against the COMMISSIONABLE base, not the gross. net_subtotal
+      // is (product_subtotal - refund_adjustment - credit_excluded), so
+      // reversing a credit-funded order at the gross would drive it negative
+      // and hand the partner a negative statement line. `fraction` is the
+      // share of PRODUCT dollars refunded (refundSync computes it off the
+      // gross), so applying it to the reduced base reverses credit and cash
+      // pro rata, which is the behaviour we want: keep half the product, keep
+      // commission on half the cash that paid for it.
+      const base = Math.max(0, subtotal - Number(row.credit_excluded || 0));
+
       if (!row.statement_locked_at) {
         // Still open: reverse in place, in subtotal dollars.
-        const target = Math.min(subtotal, subtotal * fraction);
+        const target = Math.min(base, base * fraction);
         if (target <= currentRefund + 0.005) continue; // already at or past this
         await client.query(
           `UPDATE public.commissions SET refund_adjustment = $2 WHERE id = $1`,
@@ -529,7 +584,7 @@ async function refundCommissionsForOrder({ shopifyOrderId, refundFraction = 1 })
         // does not get recomputed later. Recompute it here off the reduced
         // net subtotal, using the flat per-level rate stored on the row.
         if (row.is_override && row.commission_rate_applied != null) {
-          const net = subtotal - target;
+          const net = base - target;
           const amount = Math.round(net * Number(row.commission_rate_applied) * 100) / 100;
           await client.query(
             `UPDATE public.commissions SET commission_amount = $2 WHERE id = $1`,

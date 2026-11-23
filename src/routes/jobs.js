@@ -106,6 +106,13 @@ router.post('/jobs/reprocess-order', requireJobSecret, async (req, res) => {
     // reprocess rather than falling through — nobody is waiting on this
     // invoice automatically, and a human is already at the keyboard.
     const amountDue = await shopify.fetchOrderAmountDue(order.shopifyOrderId);
+    // Same commission exclusion as the live webhook. A reprocess is often the
+    // first time we get a correct figure for an order the webhook fumbled, so
+    // this path has to write it too or the partner earns on credit.
+    await db.orders.recordStoreCreditApplied(
+      order.shopifyOrderId,
+      amountDue.prepaid
+    );
     if (amountDue.prepaid >= amountDue.total - 0.005 && amountDue.prepaid > 0) {
       await pipeline.log({
         ...keys,

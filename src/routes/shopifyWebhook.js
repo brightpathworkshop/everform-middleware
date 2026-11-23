@@ -134,6 +134,15 @@ router.post('/webhooks/shopify/orders', async (req, res) => {
     let amountDue = null;
     try {
       amountDue = await shopify.fetchOrderAmountDue(order.shopifyOrderId);
+      // Persist before anything else can fail. This is the partner commission
+      // exclusion — credit is not cash, so it earns no commission — and the
+      // commission is written later, at payment time, by which point this
+      // webhook is long gone. Left at 0 if the lookup threw, which errs toward
+      // paying the partner rather than silently withholding.
+      await db.orders.recordStoreCreditApplied(
+        order.shopifyOrderId,
+        amountDue.prepaid
+      );
       if (amountDue.prepaid > 0) {
         await pipeline.log({
           ...keys,

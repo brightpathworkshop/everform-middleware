@@ -129,18 +129,38 @@ async function settleOrder({
 
   // Write commission row if this order was attributed to a partner referral.
   if (order.referral_id) {
+    // Store credit earns no commission, so the base can be lower than the
+    // order's product subtotal — and on a fully credit-funded order it is
+    // zero. Report the base that was actually used, otherwise the timeline
+    // claims a figure the partner will never be paid on.
+    const gross = Number(order.product_subtotal || 0);
+    const credit = Math.min(Math.max(0, gross), Math.max(0, Number(order.store_credit_applied || 0)));
+    const base = Math.round((gross - credit) * 100) / 100;
+    const baseLabel =
+      credit > 0
+        ? `base $${base.toFixed(2)} (subtotal $${gross.toFixed(2)} less $${credit.toFixed(
+            2
+          )} store credit)`
+        : `subtotal $${gross.toFixed(2)}`;
+
     try {
       const commission = await db.commissions.createForPaidOrder({ orderRow: order });
       if (commission) {
         console.log(
-          `[Settlement] Order #${order.shopify_order_number} commission row written (referral ${order.referral_id}, subtotal $${order.product_subtotal})`
+          `[Settlement] Order #${order.shopify_order_number} commission row written (referral ${order.referral_id}, ${baseLabel})`
         );
         await pipeline.log({
           ...keys,
           category: 'commission',
           eventName: 'commission.direct_written',
-          message: `Direct commission row written · subtotal $${order.product_subtotal}`,
-          payload: { referral_id: order.referral_id, source },
+          message: `Direct commission row written · ${baseLabel}`,
+          payload: {
+            referral_id: order.referral_id,
+            source,
+            product_subtotal: gross,
+            credit_excluded: credit,
+            commissionable_base: base,
+          },
         });
       } else {
         await pipeline.log({
