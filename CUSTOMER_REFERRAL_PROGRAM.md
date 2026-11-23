@@ -1,6 +1,9 @@
 # Customer Referral Program — Spec
 
-Status: **design, not built.** Decisions below are settled unless marked OPEN.
+Status: **design, deferred — the program runs by hand.** Decisions below are
+settled unless marked OPEN. Nothing here has been built: no tables, no code, no
+UI. Day-to-day operation and the live record of who referred whom live in
+`CUSTOMER_REFERRAL_LEDGER.md`. Build this only if the manual version earns it.
 
 A customer refers another customer. When the referred customer buys, the
 referrer earns **store credit**. This sits alongside — and deliberately
