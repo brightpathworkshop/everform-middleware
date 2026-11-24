@@ -17,8 +17,11 @@ not cancelled; this file is how the program operates until it is built.
 - **12-month window** from the referred-on date. Spend after it stops counting.
 - **$500 per referrer per calendar year.** Past that, no more credit this year —
   invite them to the partner program instead.
-- **Issued credit expires 12 months from the day it is granted.** Record the grant
-  date in Table B so the expiry is derivable.
+- **Issued credit does not expire.** It sits on the account until it is spent.
+  California treats expiration dates on gift certificates as generally unlawful
+  (Civil Code §1749.5) and the federal CARD Act sets a five-year floor. There are
+  narrow carve-outs for promotional credit given away rather than sold, but we are
+  not relying on them.
 - **Single level.** The person they refer referring someone else earns nothing extra.
 - Refunds reduce the referred customer's spend, so they can delay the *next* $100
   step. Credit already granted is never clawed back.
@@ -89,9 +92,12 @@ turns the cap into a delay and pays the forfeited $20 out next January.
 
 Terms are published at `/pages/refer-a-friend` (Shopify page 163935289594), which is
 what customers have been promised. **If a rule above changes, change that page too.**
-The page states the rate, the 12-month earning window, the 12-month credit expiry,
+The page states the rate, the 12-month earning window, that credit never expires,
 the $500 annual cap, both ways a referral gets recorded, and that we can only credit
 referrals we know about.
+
+Because credit never expires, **Table B is also the liability register.** Granted
+minus spent is money owed in product with no end date, and nothing else tracks it.
 
 The page deliberately promises **no notification**. It says credit is added to the
 account as it is earned, nothing more, so there is no per-order message to send.
