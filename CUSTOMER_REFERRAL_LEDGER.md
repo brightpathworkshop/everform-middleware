@@ -17,6 +17,8 @@ not cancelled; this file is how the program operates until it is built.
 - **12-month window** from the referred-on date. Spend after it stops counting.
 - **$500 per referrer per calendar year.** Past that, no more credit this year —
   invite them to the partner program instead.
+- **Issued credit expires 12 months from the day it is granted.** Record the grant
+  date in Table B so the expiry is derivable.
 - **Single level.** The person they refer referring someone else earns nothing extra.
 - Refunds reduce the referred customer's spend, so they can delay the *next* $100
   step. Credit already granted is never clawed back.
@@ -78,10 +80,19 @@ is worth a second look.
 `Increments to date` still advances by all 5 steps. Record it as 5. Writing 4 quietly
 turns the cap into a delay and pays the forfeited $20 out next January.
 
+## The public page
+
+Terms are published at `/pages/refer-a-friend` (Shopify page 163935289594), which is
+what customers have been promised. **If a rule above changes, change that page too.**
+The page states the rate, the 12-month earning window, the 12-month credit expiry,
+the $500 annual cap, and that referrals are only credited when the referred customer
+says who sent them.
+
+The page also promises "we'll text you when credit lands on your account." That is a
+manual commitment with nothing behind it but this file.
+
 ## Still undecided
 
-- **Does issued credit expire?** Right now it does not, which makes every grant a
-  balance-sheet liability with no end date. Much easier to set before any credit
-  exists than after.
 - **Is $500 the right cap?** On the spec's worked example it forfeits $720 of $1,220
-  on a single heavy referrer. $750 would not.
+  on a single heavy referrer. $750 would not. The published page says $500, so
+  raising it is easy and lowering it is not.
