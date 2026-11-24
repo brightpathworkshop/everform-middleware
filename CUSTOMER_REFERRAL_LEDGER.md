@@ -41,13 +41,18 @@ every grant.
 
 ## Recording a referral
 
-The only ongoing manual step. When a customer says someone sent them — at the text,
-the invoice, or the pickup — add a row to Table A with today's date and the window
-end 12 months out. That is it.
+A referral reaches us two ways, and both end in a row in Table A with the date and
+the window end 12 months out.
 
-If nobody says anything, there is no referral. There is no code to look up and no
-link to attribute, so an unasked referral is simply lost. Asking is the whole
-acquisition mechanism here.
+1. **The referred customer names their referrer when they sign up** at
+   membership.everformlife.com. The signup form has a field for it, so this is the
+   path that catches referrals without anyone having to remember. Check that field
+   on new signups and copy what it says into Table A.
+2. **The referrer tells us** they sent someone, and we tag that customer to them.
+
+Nothing else records it. A referral that arrives by neither path is lost, so the
+signup field is worth watching: it is the only one that works while nobody is
+thinking about the program.
 
 ## Running a payout round
 
@@ -85,11 +90,11 @@ turns the cap into a delay and pays the forfeited $20 out next January.
 Terms are published at `/pages/refer-a-friend` (Shopify page 163935289594), which is
 what customers have been promised. **If a rule above changes, change that page too.**
 The page states the rate, the 12-month earning window, the 12-month credit expiry,
-the $500 annual cap, and that referrals are only credited when the referred customer
-says who sent them.
+the $500 annual cap, both ways a referral gets recorded, and that we can only credit
+referrals we know about.
 
-The page also promises "we'll text you when credit lands on your account." That is a
-manual commitment with nothing behind it but this file.
+The page deliberately promises **no notification**. It says credit is added to the
+account as it is earned, nothing more, so there is no per-order message to send.
 
 ## Still undecided
 
