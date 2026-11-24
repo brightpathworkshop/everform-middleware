@@ -19,7 +19,7 @@ beneath — the existing partner program in `RECRUITING_PARTNER_SYSTEM`.
 | Counting | **Cumulative** across all that customer's orders, not per order |
 | Basis | **Cash collected for product** — not invoice subtotal |
 | Window | **12 months** from the referral signup date |
-| Cap | **$500 per referrer per calendar year** |
+| Cap | **$1,000 per referrer per calendar year** |
 | Levels | **One.** You never earn on your referral's referrals |
 | Escalation | **None.** Flat rate, no tiers, no milestone bonuses |
 | At the cap | Referrer is invited to the partner program |
@@ -303,11 +303,13 @@ is a support conversation. Not required for v1 but decide before issuing any.
 retroactively, and does anything earn on referrals that already happened
 informally? Recommend: codes yes, retroactive earning no.
 
-**OPEN — is $500 the right cap, having seen the bite?** The worked example in
-§3 forfeits $720 of $1,220 on a single whale referral. That is the cap
-functioning, but $750 would have granted $750 at a cost of $500 more across
-the whole base to date. Worth one deliberate look before launch rather than
-after the first complaint.
+**RESOLVED 2026-11-24 — the cap is $1,000 per referrer per calendar year.**
+$500 bit harder than intended: it forfeited $720 of $1,220 on the one heavy
+referrer in the modelled base. At $1,000 that single case forfeits $220 and
+nobody else is capped at all, which makes the cap a backstop rather than a
+cost lever. Note that the §3 worked example and the economics tables above
+still model the original $500 figure, so read them as the analysis that led
+to this decision, not as current terms. The published page says $1,000.
 
 **Settled, recorded here so it is not relitigated:** no escalation, no
 multi-level, cash-collected basis, 12-month window, annual cap with

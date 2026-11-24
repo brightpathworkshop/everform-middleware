@@ -15,7 +15,7 @@ not cancelled; this file is how the program operates until it is built.
 - Qualifying spend = **product subtotal, cash only**. Shipping and tax never count.
   Anything the referred customer settled with their own store credit never counts.
 - **12-month window** from the referred-on date. Spend after it stops counting.
-- **$500 per referrer per calendar year.** Past that, no more credit this year —
+- **$1,000 per referrer per calendar year.** Past that, no more credit this year —
   invite them to the partner program instead.
 - **Issued credit does not expire.** It sits on the account until it is spent.
   California treats expiration dates on gift certificates as generally unlawful
@@ -66,7 +66,7 @@ Ask me to run one. For each row in Table A I will:
 2. Subtract anything settled with store credit (`orders.store_credit_applied` in
    Supabase, keyed by Shopify order id).
 3. Compute `floor(spend / 100)` and subtract `Increments to date` from Table B.
-4. Check the referrer's YTD against the $500 cap.
+4. Check the referrer's YTD against the $1,000 cap.
 5. **Check the referred customer against the partner program** — see below.
 
 I will hand back a list of who is owed what. You issue the credit in the Shopify
@@ -84,17 +84,17 @@ on every payout round by matching `referrals.shopify_customer_id` — though 12 
 115 referral rows have no Shopify id and only match on email, so a near-miss there
 is worth a second look.
 
-**The cap is a cap, not a deferral.** If someone earns $520 and the cap pays $500,
-`Increments to date` still advances by all 5 steps. Record it as 5. Writing 4 quietly
-turns the cap into a delay and pays the forfeited $20 out next January.
+**The cap is a cap, not a deferral.** If someone earns $1,020 and the cap pays
+$1,000, `Increments to date` still advances by all 51 steps. Record 51. Writing 50
+quietly turns the cap into a delay and pays the forfeited $20 out next January.
 
 ## The public page
 
 Terms are published at `/pages/refer-a-friend` (Shopify page 163935289594), which is
 what customers have been promised. **If a rule above changes, change that page too.**
 The page states the rate, the 12-month earning window, that credit never expires,
-the $500 annual cap, both ways a referral gets recorded, and that we can only credit
-referrals we know about.
+the $1,000 annual cap, both ways a referral gets recorded, and that we can only
+credit referrals we know about.
 
 Because credit never expires, **Table B is also the liability register.** Granted
 minus spent is money owed in product with no end date, and nothing else tracks it.
@@ -102,8 +102,16 @@ minus spent is money owed in product with no end date, and nothing else tracks i
 The page deliberately promises **no notification**. It says credit is added to the
 account as it is earned, nothing more, so there is no per-order message to send.
 
-## Still undecided
+## The cap, sized against real data
 
-- **Is $500 the right cap?** On the spec's worked example it forfeits $720 of $1,220
-  on a single heavy referrer. $750 would not. The published page says $500, so
-  raising it is easy and lowering it is not.
+Measured against the 78 customers who would have qualified historically, a $1,000
+cap binds **one** of them. Cameron at $1,220 of modelled earnings forfeits $220.
+Shannon Brady at $980 is no longer capped at all.
+
+So the cap is a backstop against a runaway referrer, not a cost-control lever: it
+gives up roughly $980 of the $1,200 a $500 cap would have saved. That is the trade
+accepted deliberately, to keep the program from feeling stingy.
+
+It also means the partner-program handoff is now rare, so don't rely on the cap to
+recruit partners. Invite good referrers before they hit it. The page says $1,000,
+so raising it later is easy and lowering it is not.
