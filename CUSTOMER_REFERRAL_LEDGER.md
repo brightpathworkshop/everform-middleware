@@ -45,7 +45,11 @@ every grant.
 
 | Date | Referrer | Referred customer | Spend recognized | Increments to date | Credit granted | Referrer YTD |
 |---|---|---|---|---|---|---|
-| _(none yet)_ | | | | | | |
+| 2026-11-30 | Aleyna Doche | Ainoah Feller-Braga | $115.50 | 1 | $20.00 | $20.00 |
+
+Issued by Brandon in the Shopify admin. Spend recognized is order #1433's product
+subtotal, all cash: no store credit applied and no refunds. The next $20 to Aleyna
+needs Ainoah's cumulative spend to pass $200, not another $100 on top of a reset.
 
 ## Recording a referral
 
