@@ -30,8 +30,12 @@ not cancelled; this file is how the program operates until it is built.
 
 | Referrer | Referred customer | Referred on | Window ends | Notes |
 |---|---|---|---|---|
-| Shannon Plunk | Kelly Morris | 2026-11-27 | 2027-11-27 | Named at signup ("Sister"). Shannon was herself referred by Carmen Johnson, who earns nothing on this: single level. |
 | Aleyna Doche | Ainoah Feller-Braga | 2026-11-27 | 2027-11-27 | Named at signup ("Friend"). Aleyna has her own active partner attribution, which applies to **her** orders, not Ainoah's, so there is no double-pay here. |
+
+Kelly Morris named **Shannon Plunk** at signup on the same day, but Shannon is an
+active partner (code `SP`, flat 35%). That is a partner referral, so Kelly was
+attributed to Shannon's partner account instead and **no store credit is owed**. See
+the trap below.
 
 ## Table B — Credit granted
 
@@ -84,6 +88,20 @@ customer should be attributed to one program or the other, never both. I check t
 on every payout round by matching `referrals.shopify_customer_id` — though 12 of the
 115 referral rows have no Shopify id and only match on email, so a near-miss there
 is worth a second look.
+
+**Check whether the REFERRER is a partner, not just the referred customer.** This is
+a different check from the one above and it is the one that actually fired first. A
+named referrer who is in `partners` is making a partner referral: attribute the
+customer to that partner in `referrals` and let commission flow, and pay no store
+credit. Paying both is the double-dip, and at flat 35% the partner commission is
+worth far more than $20 per $100 anyway, so getting it wrong shortchanges them.
+
+Matching on name is unreliable because the signup field is free text. Known traps in
+the data today: "Dr Mike", "Dr. Mike", "Dr Mike VanDershelden" and "Michael
+VanDerschelden" are all **HB Chiropractic** (code `RW26`, flat 35%, *perpetual*
+attribution). "Redwolf", "Red Wolf" and bare "Matt" are **Red Wolf**
+(matt@redwolfcrossfit.com). "Tim Phil" and "Tim Philibosian" are **Xplora** (`XP26`).
+Cross-reference `partners` by email, not by the name as typed.
 
 **The cap is a cap, not a deferral.** If someone earns $1,020 and the cap pays
 $1,000, `Increments to date` still advances by all 51 steps. Record 51. Writing 50
