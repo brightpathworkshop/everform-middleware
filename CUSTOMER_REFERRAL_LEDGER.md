@@ -30,7 +30,8 @@ not cancelled; this file is how the program operates until it is built.
 
 | Referrer | Referred customer | Referred on | Window ends | Notes |
 |---|---|---|---|---|
-| _(none yet)_ | | | | |
+| Shannon Plunk | Kelly Morris | 2026-11-27 | 2027-11-27 | Named at signup ("Sister"). Shannon was herself referred by Carmen Johnson, who earns nothing on this: single level. |
+| Aleyna Doche | Ainoah Feller-Braga | 2026-11-27 | 2027-11-27 | Named at signup ("Friend"). Aleyna has her own active partner attribution, which applies to **her** orders, not Ainoah's, so there is no double-pay here. |
 
 ## Table B — Credit granted
 
@@ -90,8 +91,10 @@ quietly turns the cap into a delay and pays the forfeited $20 out next January.
 
 ## The public page
 
-Terms are published at `/pages/refer-a-friend` (Shopify page 163935289594), which is
-what customers have been promised. **If a rule above changes, change that page too.**
+Terms are published at `/pages/refer-a-friend` (Shopify page 163935289594), live
+since **2026-11-24**, linked from both the main menu and the footer. That date is the
+program start: nothing before it earns credit. It is also what customers have been
+promised, so **if a rule above changes, change that page too.**
 The page states the rate, the 12-month earning window, that credit never expires,
 the $1,000 annual cap, both ways a referral gets recorded, and that we can only
 credit referrals we know about.
